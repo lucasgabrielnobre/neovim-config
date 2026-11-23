@@ -29,7 +29,7 @@ vim.keymap.set("n", "<F5>", function()
   local cmd = ""
 
   if ft == "cpp" then
-    cmd = "g++ -std=c++17 -Wall -O2 % -o %:r && ./%:r"
+    cmd = "g++ -Wall -O2 % -o %:r && ./%:r"
   elseif ft == "python" then
     cmd = "python3 %"
   elseif ft == "c" then
@@ -41,7 +41,27 @@ vim.keymap.set("n", "<F5>", function()
 
   vim.cmd("botright vs | terminal " .. cmd)
 end)
+vim.keymap.set("n", "<F7>", function()
+  if vim.bo.modified and vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
+    vim.cmd("update")
+  end
 
+  local file = vim.fn.expand("%")
+  local file_noext = vim.fn.expand("%:r")
+
+  if vim.bo.filetype == "c" then
+
+    local cmd = string.format("gcc -Wall %s -o %s -lncurses && ./%s", 
+      vim.fn.shellescape(file), 
+      vim.fn.shellescape(file_noext), 
+      vim.fn.shellescape(file_noext)
+    )
+
+    vim.cmd("botright vs | terminal " .. cmd)
+  else
+    print("Filetype não suportado: " .. vim.bo.filetype)
+  end
+end, { desc = "Compilar e executar arquivo C" })
 vim.keymap.set("n", "<F6>", function()
   vim.cmd("w")
 

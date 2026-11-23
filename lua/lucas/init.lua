@@ -5,6 +5,11 @@ vim.api.nvim_create_autocmd("TermOpen", {
     vim.cmd("startinsert")
   end,
 })
+-- Navegação no modo de inserção usando Alt + h/j/k/l
+vim.keymap.set('i', '<A-h>', '<Left>', { noremap = true, silent = true, desc = "Mover para a esquerda" })
+vim.keymap.set('i', '<A-j>', '<Down>', { noremap = true, silent = true, desc = "Mover para baixo" })
+vim.keymap.set('i', '<A-k>', '<Up>', { noremap = true, silent = true, desc = "Mover para cima" })
+vim.keymap.set('i', '<A-l>', '<Right>', { noremap = true, silent = true, desc = "Mover para a direita" })
 
 vim.api.nvim_create_autocmd("BufEnter", {
     pattern = "*.c",
