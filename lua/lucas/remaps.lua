@@ -22,7 +22,7 @@ vim.keymap.set('n', '<C-a>', ':%y+<CR>', { noremap = true, silent = true, desc =
 
 vim.keymap.set('i', '<C-BS>', '<C-w>', { noremap = true, silent = true, desc = 'Delete previous word' })
 
-vim.keymap.set("n", "<F5>", function()
+local function run_current_file(paste_clipboard)
   vim.cmd("w")
 
   local ft = vim.bo.filetype
@@ -33,14 +33,40 @@ vim.keymap.set("n", "<F5>", function()
   elseif ft == "python" then
     cmd = "python3 %"
   elseif ft == "c" then
-    cmd = "gcc -Wall  % -lm -o %:r && ./%:r"
+    cmd = "gcc -Wall % -lm -o %:r && ./%:r"
   else
     print("Filetype não suportado: " .. ft)
     return
   end
 
   vim.cmd("botright vs | terminal " .. cmd)
-end)
+
+  if not paste_clipboard then
+    return
+  end
+
+  -- Lê a área de transferência do sistema (+), com fallback para o registro padrão (")
+  local clip = vim.fn.getreg("+")
+  if clip == "" then
+    clip = vim.fn.getreg('"')
+  end
+
+  if clip ~= "" then
+    -- Garante um Enter (\n) no final para o terminal liberar a última linha para o programa
+    if clip:sub(-1) ~= "\n" then
+      clip = clip .. "\n"
+    end
+    pcall(vim.fn.chansend, vim.b.terminal_job_id, clip)
+  end
+end
+
+vim.keymap.set("n", "<F5>", function()
+  run_current_file(false)
+end, { desc = "Executar arquivo atual" })
+
+vim.keymap.set("n", "<F2>", function()
+  run_current_file(true)
+end, { desc = "Executar arquivo atual e colar entrada" })
 vim.keymap.set("n", "<F7>", function()
   if vim.bo.modified and vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
     vim.cmd("update")

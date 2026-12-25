@@ -16,6 +16,11 @@ return {
     "saadparwaiz1/cmp_luasnip",
 },
 {
+	'xeluxee/competitest.nvim',
+	dependencies = 'MunifTanjim/nui.nvim',
+	config = function() require('competitest').setup() end,
+},
+{
     "L3MON4D3/LuaSnip",
     version = "v2.*",
     build = "make install_jsregexp",
